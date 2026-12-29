@@ -1,0 +1,77 @@
+{
+  "name": "dubbo-typescript",
+  "version": "0.1.0",
+  "description": "Typed Apache Dubbo Triple consumers and providers for Node.js over HTTP and gRPC.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "keywords": [
+    "dubbo",
+    "triple",
+    "grpc",
+    "protobuf",
+    "rpc",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./codegen": {
+      "types": "./dist/codegen.d.ts",
+      "default": "./dist/codegen.js"
+    },
+    "./protobuf": {
+      "types": "./dist/protobuf.d.ts",
+      "default": "./dist/protobuf.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples/greeter.mjs",
+    "examples/greeter.proto",
+    "examples/protobuf.mts",
+    "LICENSE",
+    "README.md",
+    "GUIDE.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run build && npm run check && node --test --test-timeout=15000 test/*.test.mjs",
+    "demo": "npm run build && node examples/greeter.mjs",
+    "coverage": "npm run build && node --experimental-test-coverage --test-coverage-include='dist/**/*.js' --test test/*.test.mjs",
+    "test:package": "node scripts/package.mjs",
+    "test:java": "npm run build && node scripts/java.mjs",
+    "format": "prettier --write src test examples/*.mjs examples/*.mts scripts/*.mjs package.json tsconfig*.json",
+    "prepack": "npm run build",
+    "test:stress": "npm run build && node scripts/stress.mjs",
+    "demo:protobuf": "npm run build && node dist/cli.js generate -I examples -o examples greeter.proto && tsc -p examples && node dist-example/protobuf.mjs"
+  },
+  "devDependencies": {
+    "@grpc/grpc-js": ">=1.10",
+    "@types/node": ">=22.15",
+    "buffers-protocol": ">=0.4",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  },
+  "bin": {
+    "dubbo-typescript": "dist/cli.js",
+    "protoc-gen-dubbo-ts": "dist/protoc.js"
+  },
+  "peerDependencies": {
+    "buffers-protocol": ">=0.4"
+  },
+  "peerDependenciesMeta": {
+    "buffers-protocol": {
+      "optional": true
+    }
+  }
+}

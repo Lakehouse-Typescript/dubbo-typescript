@@ -1,0 +1,17 @@
+syntax = "proto3";
+package ledger.v1;
+import "shared/records.proto";
+
+service Ledger {
+  rpc Read(ledger.Entry.Value) returns (ledger.Entry.Value) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  rpc List(ledger.Entry.Value) returns (stream ledger.Entry.Value);
+  rpc Store(stream ledger.Entry.Value) returns (Receipt);
+  rpc Sync(stream ledger.Entry.Value) returns (stream ledger.Entry.Value);
+}
+service Audit {
+  rpc Save(ledger.Entry.Value) returns (Receipt);
+}
+
+message Receipt { uint32 count = 1; }

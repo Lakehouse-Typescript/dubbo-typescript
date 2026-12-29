@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.log
+target/
+dist-example/
+examples/greeter_pb.ts
+examples/greeter_dubbo.ts
