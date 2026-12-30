@@ -53,12 +53,16 @@
     "format": "prettier --write src test examples/*.mjs examples/*.mts scripts/*.mjs package.json tsconfig*.json",
     "prepack": "npm run build",
     "test:stress": "npm run build && node scripts/stress.mjs",
-    "demo:protobuf": "npm run build && node dist/cli.js generate -I examples -o examples greeter.proto && tsc -p examples && node dist-example/protobuf.mjs"
+    "demo:protobuf": "npm run build && node dist/cli.js generate -I examples -o examples greeter.proto && tsc -p examples && node dist-example/protobuf.mjs",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "devDependencies": {
     "@grpc/grpc-js": ">=1.10",
     "@types/node": ">=22.15",
     "buffers-protocol": ">=0.4",
+    "oxlint": ">=1.95.0",
     "prettier": ">=3",
     "typescript": ">=5.9"
   },

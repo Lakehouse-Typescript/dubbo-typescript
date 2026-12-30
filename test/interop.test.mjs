@@ -22,6 +22,8 @@ import {
   bidi,
   RpcError,
   Status,
+  getBinaryMetadata,
+  setBinaryMetadata,
 } from "dubbo-typescript";
 
 const schema = compileProtoFiles([
@@ -80,7 +82,14 @@ const callback = (fn) =>
   );
 
 test("gRPC-JS consumer calls a Triple provider in all four modes", async (t) => {
-  const provider = createServer().provide(api, impl);
+  const provider = createServer().provide(api, {
+    ...impl,
+    Echo(n, context) {
+      const values = getBinaryMetadata(context.metadata, "trace-bin");
+      setBinaryMetadata(context.headers, "trace-bin", values);
+      return impl.Echo(n);
+    },
+  });
   const origin = await provider.listen();
   const Client = grpc.makeGenericClientConstructor(definitions, "Calculator");
   const client = new Client(
@@ -91,7 +100,17 @@ test("gRPC-JS consumer calls a Triple provider in all four modes", async (t) => 
     client.close();
     await provider.close(200);
   });
-  assert.equal(await callback((cb) => client.Echo(55, cb)), 55);
+  const trace = new grpc.Metadata();
+  trace.add("trace-bin", Buffer.of(1));
+  trace.add("trace-bin", Buffer.of(2, 3));
+  let observed;
+  const reply = await callback((cb) =>
+    client.Echo(55, trace, cb).on("metadata", (m) => {
+      observed = m.get("trace-bin");
+    }),
+  );
+  assert.equal(reply, 55);
+  assert.deepEqual(observed, trace.get("trace-bin"));
   await assert.rejects(
     callback((cb) => client.Echo(-1, cb)),
     { code: 3, details: "positive only" },

@@ -173,7 +173,16 @@ Calls start with one attempt. Set `retries` to enable additional attempts for un
 
 ## Metadata and errors
 
-Set `metadata` on a client or a call. Call values take precedence. Use lowercase names, printable ASCII for text and a `Uint8Array` for keys ending in `-bin`. The framework manages transport and routing headers. Each metadata key carries one value.
+Set `metadata` on a client or a call. Call values take precedence. Use lowercase names, printable ASCII for text and a `Uint8Array` for keys ending in `-bin`. The framework manages transport and routing headers.
+
+Read the first binary value with `context.metadata["trace-bin"]`. Use `getBinaryMetadata` and `setBinaryMetadata` to forward every value in order, including empty byte strings. Pass the original metadata object to the helpers so they can access the full sequence.
+
+```ts
+import { getBinaryMetadata, setBinaryMetadata } from "dubbo-typescript";
+
+const trace = getBinaryMetadata(context.metadata, "trace-bin");
+setBinaryMetadata(context.trailers, "trace-bin", trace);
+```
 
 A provider reads `context.metadata` and sets `context.headers` before yielding the first reply. Set `context.trailers` before returning. Use `onHeaders` and `onTrailers` on the consumer to observe each attempt. HTTP unary responses carry trailing metadata in headers prefixed with `trailer-`.
 

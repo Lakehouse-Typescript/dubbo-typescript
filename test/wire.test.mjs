@@ -14,6 +14,7 @@ import {
   RpcError,
   protobuf,
   bidi,
+  getBinaryMetadata,
 } from "dubbo-typescript";
 import {
   frames,
@@ -22,6 +23,22 @@ import {
   grpcTimeout,
   httpError,
 } from "../dist/wire.js";
+import { metadata } from "../dist/metadata.js";
+
+test("coalesced binary fields accept padded and unpadded values independently", () => {
+  const headers = metadata({ "trace-bin": ["AQ, Ag==", "A/8=, BA"] });
+  assert.deepEqual(getBinaryMetadata(headers, "trace-bin"), [
+    Buffer.of(1),
+    Buffer.of(2),
+    Buffer.of(3, 255),
+    Buffer.of(4),
+  ]);
+  for (const value of ["A", "AA=", "AA==, !", "AQ,AQ==AQ"]) {
+    assert.throws(() => metadata({ "trace-bin": value }), {
+      code: Status.INVALID_ARGUMENT,
+    });
+  }
+});
 
 const j = json();
 const svc = defineService("demo.Service", {

@@ -14,6 +14,8 @@ import {
   RpcError,
   Status,
   MemoryRegistry,
+  getBinaryMetadata,
+  setBinaryMetadata,
 } from "dubbo-typescript";
 
 const j = json();
@@ -71,6 +73,56 @@ async function setup(
 const code = (code) => ({ name: "RpcError", code });
 
 for (const transport of ["http", "http2", "grpc"]) {
+  test(
+    transport +
+      " keeps repeated binary request, response and trailer values separate",
+    async (t) => {
+      const values = [
+        Buffer.of(1),
+        Buffer.of(2, 255),
+        Buffer.alloc(0),
+        Buffer.of(3, 4, 5),
+      ];
+      const metadata = {};
+      setBinaryMetadata(metadata, "trace-bin", values);
+      const { api } = await setup(t, {
+        transport,
+        clientOptions: { metadata },
+        handlers: {
+          echo(v, ctx) {
+            const received = getBinaryMetadata(ctx.metadata, "trace-bin");
+            assert.deepEqual(ctx.metadata["trace-bin"], received[0]);
+            setBinaryMetadata(ctx.headers, "trace-bin", received);
+            setBinaryMetadata(ctx.trailers, "trace-bin", received.toReversed());
+            return v;
+          },
+        },
+      });
+      for (const override of [undefined, { "trace-bin": Buffer.of(73) }]) {
+        let headers, trailers;
+        const expected = override ? [override["trace-bin"]] : values;
+        await api.echo(1, {
+          metadata: override,
+          onHeaders: (h) => (headers = getBinaryMetadata(h, "trace-bin")),
+          onTrailers: (h) => (trailers = getBinaryMetadata(h, "trace-bin")),
+        });
+        assert.deepEqual(headers, expected);
+        assert.deepEqual(trailers, expected.toReversed());
+      }
+      metadata["trace-bin"] = Buffer.of(9);
+      assert.deepEqual(getBinaryMetadata(metadata, "trace-bin"), [
+        Buffer.of(9),
+      ]);
+      setBinaryMetadata(metadata, "trace-bin", []);
+      assert.deepEqual(getBinaryMetadata(metadata, "trace-bin"), []);
+      assert.equal(Object.hasOwn(metadata, "trace-bin"), false);
+      assert.throws(
+        () => setBinaryMetadata(metadata, "x-bin", ["abc"]),
+        TypeError,
+      );
+      assert.throws(() => setBinaryMetadata(metadata, "x", values), TypeError);
+    },
+  );
   test(
     transport + " carries group, version, gzip, headers and trailers",
     async (t) => {

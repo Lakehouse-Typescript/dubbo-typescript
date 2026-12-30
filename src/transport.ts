@@ -52,8 +52,9 @@ function notify(
   prefix = "",
 ) {
   if (!callback) return;
+  const values = metadata(headers, prefix, Status.DATA_LOSS);
   try {
-    callback(metadata(headers, prefix));
+    callback(values);
   } catch (cause) {
     throw new RpcError(Status.INTERNAL, "Metadata callback failed", { cause });
   }

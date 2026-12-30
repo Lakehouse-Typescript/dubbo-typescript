@@ -24,6 +24,7 @@ export type {
   Implementation,
 } from "./contract.js";
 export type { Metadata } from "./metadata.js";
+export { getBinaryMetadata, setBinaryMetadata } from "./metadata.js";
 export { MemoryRegistry } from "./discovery.js";
 export type {
   Address,

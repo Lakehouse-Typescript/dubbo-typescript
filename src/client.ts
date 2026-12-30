@@ -122,7 +122,8 @@ export class TripleClient {
         filter,
       } = this.options;
       const headers = {
-        ...encodeMetadata({ ...this.options.metadata, ...options.metadata }),
+        ...encodeMetadata(this.options.metadata ?? {}),
+        ...encodeMetadata(options.metadata ?? {}),
         ...routeHeaders(call),
       };
       const path = "/" + call.service + "/" + call.method;
