@@ -1,10 +1,12 @@
-# dubbo-typescript
+# Dubbo TypeScript
 
 Build [Apache Dubbo Triple](https://dubbo.apache.org/en/overview/reference/protocols/triple-spec/) consumers and providers in TypeScript. Share a service definition between both sides, call unary methods with promises, and process streams with `for await`.
 
-Node.js 22.15+ · ESM · Core with zero runtime dependencies · [Apache 2.0](LICENSE) · [Guide](GUIDE.md)
+Node.js 22.15+ · ESM · Core with zero runtime dependencies · [Quick start](#run-locally) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/dubbo-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Run locally
+
+Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -64,6 +66,12 @@ Import `Greeter` from `./generated/greeter_dubbo.js`. The generated service work
 | `http` | `listen({ protocol: "http" })` | Bare Protobuf or JSON over HTTP/1.1 | Unary |
 
 Use `listen({ tls: { key, cert } })` to serve all three transports on one HTTPS port. The [guide](GUIDE.md) covers Java arguments, metadata, service discovery, load balancing, deadlines and shutdown.
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `dubbo-typescript`.
+
+With `buffers-protocol` installed, run `node dist/cli.js generate -I examples -o generated greeter.proto`. The standalone generator writes the bindings to `generated/`. With the package on your path, `protoc-gen-dubbo-ts --help` shows the equivalent compiler plugin invocation.
 
 ## Local verification
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
@@ -10,6 +11,11 @@ Generate TypeScript message codecs and Dubbo service definitions.
   -I, --proto-path   Import directory (repeatable)
   -o, --out-dir      Output directory (defaults to the working directory)
   -h, --help         Display usage
+  --version          Print the package version
+
+Example:
+  dubbo-typescript generate -I proto -o generated greeter.proto
+
 Install buffers-protocol alongside dubbo-typescript to enable generation.
 `;
 
@@ -30,6 +36,13 @@ async function locate(name: string, roots: string[]) {
   return undefined;
 }
 async function main() {
+  if (process.argv.length === 3 && process.argv[2] === "--version") {
+    const { version } = createRequire(import.meta.url)("../package.json") as {
+      version: string;
+    };
+    console.log(version);
+    return;
+  }
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -110,5 +123,12 @@ main().catch((error: unknown) => {
         ? error.message
         : String(error),
   );
+  if (
+    error instanceof Error &&
+    "code" in error &&
+    error.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION"
+  ) {
+    console.error("Run dubbo-typescript --help for usage.");
+  }
   process.exitCode = 1;
 });

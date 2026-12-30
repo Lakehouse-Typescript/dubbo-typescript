@@ -153,6 +153,18 @@ test("generator errors name the input and leave the output directory clean", (t)
   assert.match(run(cwd, ["generate", "input.proto"]).stderr, /Invalid import/);
   assert.equal(existsSync(join(cwd, "input_pb.ts")), false);
 });
+test("protoc plugin handles help and version before decoding stdin", () => {
+  const run = (flag) =>
+    execFileSync(process.execPath, ["dist/protoc.js", flag], {
+      encoding: "utf8",
+      input: Buffer.from([0xff]),
+    });
+  const help = run("--help");
+  assert.match(help, /^Usage: protoc-gen-dubbo-ts /);
+  assert.equal(run("-h"), help);
+  assert.match(run("--version").trim(), /^\d+\.\d+\.\d+/);
+});
+
 test("protoc plugin reads binary method options and returns diagnostics on its response channel", () => {
   const plugin = "google/protobuf/compiler/plugin.proto";
   const schema = compileProtoFiles([
