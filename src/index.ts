@@ -8,6 +8,10 @@ export {
   protobuf,
   RpcError,
   Status,
+  type MethodOptions,
+  type MethodInput,
+  type MethodOutput,
+  type MethodResult,
 } from "./contract.js";
 export type {
   Codec,

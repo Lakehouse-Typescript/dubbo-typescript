@@ -99,7 +99,7 @@ export function selectFormat(
   }
   return undefined;
 }
-type MethodOptions = Pick<Method, "name" | "idempotent" | "positional">;
+export type MethodOptions = Pick<Method, "name" | "idempotent" | "positional">;
 function method<K extends Kind>(kind: K) {
   return <I, O>(
     input: Codec<I>,
@@ -171,27 +171,27 @@ export interface Context extends Invocation {
   readonly headers: Metadata;
   readonly trailers: Metadata;
 }
-type Input<D extends Method> = D["kind"] extends "bidi" | "clientStream"
+export type MethodInput<D extends Method> = D["kind"] extends "bidi" | "clientStream"
   ? AsyncIterable<ReturnType<D["input"]["decode"]>>
   : ReturnType<D["input"]["decode"]>;
-type Output<D extends Method> = ReturnType<D["output"]["decode"]>;
+export type MethodOutput<D extends Method> = ReturnType<D["output"]["decode"]>;
 type Streaming = "bidi" | "serverStream";
 export type Client<S extends Service> = {
   readonly [P in keyof S["methods"]]: (
-    request: Input<S["methods"][P]>,
+    request: MethodInput<S["methods"][P]>,
     options?: CallOptions,
   ) => S["methods"][P]["kind"] extends Streaming
-    ? AsyncIterable<Output<S["methods"][P]>>
-    : Promise<Output<S["methods"][P]>>;
+    ? AsyncIterable<MethodOutput<S["methods"][P]>>
+    : Promise<MethodOutput<S["methods"][P]>>;
 };
-type Result<D extends Method> = D["kind"] extends Streaming
-  ? AsyncIterable<Output<D>>
-  : Output<D>;
+export type MethodResult<D extends Method> = D["kind"] extends Streaming
+  ? AsyncIterable<MethodOutput<D>>
+  : MethodOutput<D>;
 export type Implementation<S extends Service> = {
   [P in keyof S["methods"]]: (
-    request: Input<S["methods"][P]>,
+    request: MethodInput<S["methods"][P]>,
     context: Context,
-  ) => Result<S["methods"][P]> | Promise<Result<S["methods"][P]>>;
+  ) => MethodResult<S["methods"][P]> | Promise<MethodResult<S["methods"][P]>>;
 };
 export function manyInputs(m: Method) {
   return m.kind === "clientStream" || m.kind === "bidi";

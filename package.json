@@ -2,6 +2,14 @@
   "name": "dubbo-typescript",
   "version": "0.1.0",
   "description": "Typed Apache Dubbo Triple consumers and providers for Node.js over HTTP and gRPC.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/dubbo-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/dubbo-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/dubbo-typescript/issues"
+  },
   "type": "module",
   "license": "Apache-2.0",
   "engines": {

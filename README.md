@@ -2,7 +2,7 @@
 
 Build [Apache Dubbo Triple](https://dubbo.apache.org/en/overview/reference/protocols/triple-spec/) consumers and providers in TypeScript. Share a service definition between both sides, call unary methods with promises, and process streams with `for await`.
 
-Node.js 22.15+ · ESM · Core with zero runtime dependencies · [Quick start](#run-locally) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/dubbo-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · ESM · Core with zero runtime dependencies · [Quick start](#run-locally) · [Install from source](#install-from-source) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/dubbo-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Run locally
 
@@ -72,6 +72,18 @@ Use `listen({ tls: { key, cert } })` to serve all three transports on one HTTPS 
 After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `dubbo-typescript`.
 
 With `buffers-protocol` installed, run `node dist/cli.js generate -I examples -o generated greeter.proto`. The standalone generator writes the bindings to `generated/`. With the package on your path, `protoc-gen-dubbo-ts --help` shows the equivalent compiler plugin invocation.
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `dubbo-typescript` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/dubbo-typescript" --version
+```
 
 ## Local verification
 
