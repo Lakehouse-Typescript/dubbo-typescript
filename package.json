@@ -51,6 +51,8 @@
     "GUIDE.md"
   ],
   "scripts": {
+    "cli": "node dist/cli.js",
+    "cli:protoc-gen-dubbo-ts": "node dist/protoc.js",
     "build": "tsc -p tsconfig.json",
     "check": "tsc --noEmit -p tsconfig.test.json",
     "test": "npm run build && npm run check && node --test --test-timeout=15000 test/*.test.mjs",

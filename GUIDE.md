@@ -1,5 +1,9 @@
 # Using Triple services
 
+[Project overview](README.md) · [Quick start](README.md#run-locally) · [CLI](README.md#command-line)
+
+[Map methods to TypeScript](#map-methods-to-typescript) · [Protobuf](#protobuf) · [Java interfaces and HTTP calls](#java-interfaces-and-http-calls) · [Discovery and failover](#discovery-and-failover) · [Metadata and errors](#metadata-and-errors) · [Limits, TLS and shutdown](#limits-tls-and-shutdown)
+
 ## Map methods to TypeScript
 
 A service name plus the method's wire name forms the HTTP path. Each method takes a request codec, a response codec, and an optional configuration object. The service definition determines both the provider's handler types and the consumer's call types.

@@ -75,7 +75,20 @@ With `buffers-protocol` installed, run `node dist/cli.js generate -I examples -o
 
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `dubbo-typescript` CLI.
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `dubbo-typescript`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+Run `npm run` to list the other tools. For example, `npm run --silent cli:protoc-gen-dubbo-ts -- --help` shows the options for `protoc-gen-dubbo-ts`.
+
+### Test the npm archive
+
+Pack the checkout and install the archive in a temporary project. The final command prints the version of `dubbo-typescript` from that project.
 
 ```sh
 npm install

@@ -11,7 +11,7 @@ Generate TypeScript message codecs and Dubbo service definitions.
   -I, --proto-path   Import directory (repeatable)
   -o, --out-dir      Output directory (defaults to the working directory)
   -h, --help         Display usage
-  --version          Print the package version
+  --version          Print the installed version
 
 Example:
   dubbo-typescript generate -I proto -o generated greeter.proto
